@@ -1,0 +1,76 @@
+<section class="seite">
+  <p class="rubrik">Einstellungen</p>
+  <h1>Profil.</h1>
+
+  <!-- #formular="ngForm" gibt dem Formular einen Namen. So wissen wir unten, ob alles gültig ist. -->
+  <form #formular="ngForm" (ngSubmit)="speichern()">
+    <!-- [(ngModel)]="daten.geschlecht" verbindet das Feld mit dem Objekt "daten" in profil.ts. -->
+    <label class="feld">
+      Geschlecht
+      <select name="geschlecht" [(ngModel)]="daten.geschlecht">
+        <option value="m">männlich</option>
+        <option value="w">weiblich</option>
+      </select>
+    </label>
+
+    <!-- min, max und required prüft der Browser. Ist ein Wert ausserhalb, ist das Formular ungültig. -->
+    <div class="raster">
+      <label class="feld">
+        Alter
+        <input name="alter" type="number" min="10" max="120" required [(ngModel)]="daten.alter" />
+      </label>
+      <label class="feld">
+        Gewicht in kg
+        <input
+          name="gewicht"
+          type="number"
+          min="20"
+          max="400"
+          required
+          [(ngModel)]="daten.gewichtKg"
+        />
+      </label>
+      <label class="feld">
+        Grösse in cm
+        <input
+          name="groesse"
+          type="number"
+          min="100"
+          max="250"
+          required
+          [(ngModel)]="daten.groesseCm"
+        />
+      </label>
+    </div>
+
+    <label class="feld">
+      Aktivität
+      <!-- [ngValue] statt value: So bleibt der Faktor eine Zahl und wird nicht zu Text. -->
+      <select name="aktivitaet" [(ngModel)]="daten.aktivitaet">
+        @for (stufe of aktivitaeten; track stufe.faktor) {
+          <option [ngValue]="stufe.faktor">{{ stufe.text }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="feld">
+      Ziel
+      <select name="ziel" [(ngModel)]="daten.ziel">
+        <option value="abnehmen">Abnehmen (−500 kcal)</option>
+        <option value="halten">Gewicht halten</option>
+        <option value="aufbauen">Muskeln aufbauen (+500 kcal)</option>
+      </select>
+    </label>
+
+    <!-- Die Vorschau erscheint nur, wenn alle Felder gültig sind. -->
+    @if (formular.valid) {
+      <div class="karte">
+        <p class="leise">Dein Tagesziel</p>
+        <p class="grosse-zahl">{{ vorschau }} <span class="einheit">kcal</span></p>
+      </div>
+    }
+
+    <!-- [disabled] sperrt den Knopf, solange das Formular ungültig ist. -->
+    <button class="knopf" type="submit" [disabled]="formular.invalid">Profil speichern</button>
+  </form>
+</section>

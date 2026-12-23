@@ -1,0 +1,26 @@
+<!-- Rahmen der App: Kopf oben, Navigation unten, dazwischen die aktuelle Seite. -->
+<header class="kopf">
+  <span class="wortmarke">Trackify<span class="punkt">.</span></span>
+</header>
+
+<main class="inhalt">
+  <!-- Hier setzt der Router die Seite ein, die zur Adresse passt (siehe app.routes.ts). -->
+  <router-outlet />
+</main>
+
+<nav class="navigation" aria-label="Hauptnavigation">
+  <!-- @for wiederholt den Link für jeden Eintrag in "links" aus app.ts. -->
+  @for (link of links; track link.pfad) {
+    <!-- routerLinkActive setzt die Klasse "aktiv", wenn wir auf dieser Seite sind. -->
+    <a
+      [routerLink]="link.pfad"
+      routerLinkActive="aktiv"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      {{ link.name }}
+      @if (link.bald) {
+        <span class="bald">bald</span>
+      }
+    </a>
+  }
+</nav>

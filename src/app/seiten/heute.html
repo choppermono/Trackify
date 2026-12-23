@@ -1,0 +1,63 @@
+<section class="seite">
+  <p class="rubrik">Ernährung</p>
+  <h1>Heute.</h1>
+
+  <!-- @if zeigt einen Teil nur an, wenn die Bedingung stimmt. -->
+  <!-- Ohne Profil gibt es kein Ziel. Dann zuerst zum Profil schicken. -->
+  @if (tagebuch.ziel() === null) {
+    <p class="leise">Gib zuerst deine Körperdaten ein. Daraus rechnet Trackify dein Tagesziel.</p>
+    <a class="knopf" routerLink="/profil">Profil ausfüllen</a>
+  } @else {
+    <!-- Die grosse Zahl: was heute noch übrig ist. -->
+    <div class="karte">
+      <p class="grosse-zahl">{{ uebrig() }}</p>
+      <p class="leise">kcal übrig von {{ tagebuch.ziel() }} kcal</p>
+      <!-- Der Balken: [style.width.%] setzt die Breite in Prozent aus dem computed-Wert. -->
+      <div class="balken"><div class="balken-fuellung" [style.width.%]="prozent()"></div></div>
+    </div>
+
+    <!-- Die drei Makronährstoffe, die heute gegessen wurden. -->
+    <div class="makros">
+      <div>
+        <span class="zahl">{{ tagebuch.gegessen().proteinG }} g</span> Protein
+      </div>
+      <div>
+        <span class="zahl">{{ tagebuch.gegessen().fettG }} g</span> Fett
+      </div>
+      <div>
+        <span class="zahl">{{ tagebuch.gegessen().kohlenhydrateG }} g</span> Kohlenhydrate
+      </div>
+    </div>
+    <p class="hinweis-bald">Ziele pro Makronährstoff: <span class="bald">coming soon</span></p>
+
+    <a class="knopf" routerLink="/scan">Produkt scannen</a>
+
+    <h2>Gegessen</h2>
+    <!-- @for wiederholt die Zeile für jeden heutigen Eintrag. @empty steht da, wenn die Liste leer ist. -->
+    <ul class="liste">
+      @for (eintrag of tagebuch.heutigeEintraege(); track eintrag.id) {
+        <li>
+          <span>
+            {{ eintrag.name }}
+            <span class="leise">{{ eintrag.gramm }} g</span>
+          </span>
+          <span class="zahl">{{ eintrag.kcal }} kcal</span>
+          <!-- (click) ruft beim Antippen die Funktion im Service auf. -->
+          <button
+            class="loeschen"
+            (click)="tagebuch.eintragLoeschen(eintrag.id)"
+            [attr.aria-label]="eintrag.name + ' löschen'"
+          >
+            ✕
+          </button>
+        </li>
+      } @empty {
+        <li class="leise">Noch nichts erfasst. Scanne dein erstes Produkt.</li>
+      }
+    </ul>
+
+    <a class="link-bald" routerLink="/verlauf">
+      Frühere Tage <span class="bald">coming soon</span>
+    </a>
+  }
+</section>

@@ -1,0 +1,90 @@
+<section class="seite">
+  <p class="rubrik">Ernährung</p>
+  <h1>Scannen.</h1>
+
+  <!-- Weg 1: Foto. Das Eingabefeld ist versteckt, das <label> darum herum ist der sichtbare Knopf.
+       capture="environment" öffnet am Handy direkt die hintere Kamera. -->
+  <label class="knopf">
+    Foto vom Barcode aufnehmen
+    <input
+      class="versteckt"
+      type="file"
+      accept="image/*"
+      capture="environment"
+      (change)="fotoGewaehlt($event)"
+    />
+  </label>
+  <p class="hinweis-bald">Live-Kamera ohne Foto: <span class="bald">coming soon</span></p>
+
+  <!-- Weg 2: Barcode von Hand eintippen. (ngSubmit) läuft beim Klick auf "Suchen" oder bei Enter.
+       #suche="ngForm" gibt dem Formular einen Namen, damit der Knopf weiss, ob die Eingabe gültig ist. -->
+  <form class="zeile" #suche="ngForm" (ngSubmit)="suchen()">
+    <label class="feld">
+      Barcode
+      <!-- [(ngModel)] verbindet das Feld in beide Richtungen mit dem Signal "barcode":
+           Tippt man, ändert sich das Signal. Ändert sich das Signal, ändert sich das Feld. -->
+      <input
+        name="barcode"
+        inputmode="numeric"
+        pattern="[0-9]{8,14}"
+        required
+        [(ngModel)]="barcode"
+      />
+    </label>
+    <!-- pattern oben verlangt 8 bis 14 Ziffern. Sonst bleibt der Knopf gesperrt. -->
+    <button class="knopf" type="submit" [disabled]="suche.invalid">Suchen</button>
+  </form>
+
+  <!-- @switch zeigt je nach Zustand genau einen der Blöcke an. -->
+  @switch (zustand()) {
+    @case ('sucht') {
+      <p class="leise">Suche läuft …</p>
+    }
+    @case ('kein_barcode') {
+      <p class="meldung">
+        Auf dem Foto ist kein Barcode zu sehen. Fotografiere ihn näher und gerade, oder tippe die
+        Ziffern ein.
+      </p>
+    }
+    @case ('unbekannt') {
+      <p class="meldung">Open Food Facts kennt den Barcode {{ barcode() }} nicht.</p>
+    }
+    @case ('fehler') {
+      <p class="meldung">
+        Open Food Facts ist gerade nicht erreichbar. Prüfe das Internet und suche nochmal.
+      </p>
+      <button class="knopf leise-knopf" (click)="suchen()">Nochmal suchen</button>
+    }
+  }
+
+  <!-- Das gefundene Produkt mit Mengenfeld. "@if (...; as p)" gibt dem Produkt den kurzen Namen p. -->
+  @if (produkt(); as p) {
+    <div class="karte">
+      <h2>{{ p.name }}</h2>
+      <p class="leise">{{ p.marke }} · {{ p.pro100g.kcal }} kcal pro 100 g</p>
+
+      <label class="feld">
+        Menge in Gramm
+        <input type="number" min="1" max="5000" [(ngModel)]="gramm" />
+      </label>
+
+      @if (vorschau(); as v) {
+        <div class="makros">
+          <div>
+            <span class="zahl">{{ v.kcal }}</span> kcal
+          </div>
+          <div>
+            <span class="zahl">{{ v.proteinG }} g</span> Protein
+          </div>
+          <div>
+            <span class="zahl">{{ v.fettG }} g</span> Fett
+          </div>
+          <div>
+            <span class="zahl">{{ v.kohlenhydrateG }} g</span> Kohlenhydrate
+          </div>
+        </div>
+      }
+      <button class="knopf" (click)="hinzufuegen()">Zu heute hinzufügen</button>
+    </div>
+  }
+</section>
